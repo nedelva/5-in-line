@@ -1,0 +1,63 @@
+name: FiveInLine
+options:
+  bundleIdPrefix: com.nedelva
+  deploymentTarget:
+    iOS: "18.0"
+    macOS: "15.0"
+  createIntermediateGroups: true
+
+packages:
+  FiveCore:
+    path: Packages/FiveCore
+
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+
+targets:
+  FiveInLine:
+    type: application
+    platform: auto
+    supportedDestinations: [iOS, macOS]
+    sources:
+      - path: App
+        excludes: ["Entitlements/**", "Info.plist"]
+    dependencies:
+      - package: FiveCore
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleDisplayName: Five in Line
+        LSApplicationCategoryType: public.app-category.board-games
+        NSLocalNetworkUsageDescription: Five in Line uses the local network to find and play against nearby players.
+        NSBluetoothAlwaysUsageDescription: Five in Line uses Bluetooth to play against nearby players.
+        NSBonjourServices:
+          - _five-inline._tcp
+          - _five-inline._udp
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        UISupportedInterfaceOrientations~ipad:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.nedelva.FiveInLine
+        PRODUCT_NAME: Five in Line
+        TARGETED_DEVICE_FAMILY: "1,2"
+        CODE_SIGN_STYLE: Automatic
+        # Game Center is a restricted entitlement: builds that include it need a provisioning
+        # profile from a paid Apple Developer team. Set to YES once Game Center is set up
+        # (see README). With NO, same-device and nearby play work with any signing.
+        ENABLE_GAME_CENTER: "NO"
+        "CODE_SIGN_ENTITLEMENTS[sdk=iphoneos*]": App/Entitlements/iOS-GameCenter-$(ENABLE_GAME_CENTER).entitlements
+        "CODE_SIGN_ENTITLEMENTS[sdk=iphonesimulator*]": App/Entitlements/iOS-GameCenter-$(ENABLE_GAME_CENTER).entitlements
+        "CODE_SIGN_ENTITLEMENTS[sdk=macosx*]": App/Entitlements/macOS-GameCenter-$(ENABLE_GAME_CENTER).entitlements
+        ENABLE_PREVIEWS: YES
+        ENABLE_HARDENED_RUNTIME: YES
