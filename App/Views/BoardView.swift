@@ -195,8 +195,10 @@ struct BoardView: View {
 }
 
 enum Palette {
-    static let x = Color(red: 0.15, green: 0.40, blue: 0.85)
-    static let o = Color(red: 0.86, green: 0.27, blue: 0.22)
+    // Mark colours. Dark variants are brighter so marks keep at least 4.5:1 contrast against the
+    // dark board (X 5.6:1, O 5.3:1); light ones are X 4.8:1, O 3.9:1 on the paper board.
+    static let x = Color(light: Color(red: 0.15, green: 0.40, blue: 0.85), dark: Color(red: 0.40, green: 0.65, blue: 1.0))
+    static let o = Color(light: Color(red: 0.86, green: 0.27, blue: 0.22), dark: Color(red: 1.0, green: 0.45, blue: 0.40))
     static let background = Color(light: Color(red: 0.93, green: 0.91, blue: 0.86), dark: Color(red: 0.09, green: 0.09, blue: 0.10))
     static let paper = Color(light: Color(red: 0.98, green: 0.96, blue: 0.90), dark: Color(red: 0.17, green: 0.17, blue: 0.19))
     static let grid = Color(light: Color.black.opacity(0.18), dark: Color.white.opacity(0.16))
