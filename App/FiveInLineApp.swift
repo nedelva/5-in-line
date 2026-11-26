@@ -48,7 +48,7 @@ struct ContentView: View {
                 }
                 .id(session.id)
             } else {
-                MenuView { self.session = $0 }
+                MenuView { begin($0) }
             }
         }
         .task { if !isDemo { gameCenter.authenticate() } }
@@ -56,12 +56,18 @@ struct ContentView: View {
             guard hasMatch, let transport = gameCenter.matched else { return }
             gameCenter.matched = nil
             if session == nil {
-                session = GameSession(mode: .gameCenter, transport: transport, localName: localPlayerName)
+                begin(GameSession(mode: .gameCenter, transport: transport, localName: localPlayerName))
             } else {
                 // Already playing; don't hijack the current game.
                 transport.close()
             }
         }
+    }
+
+    /// Starts showing a game, with achievements and leaderboards tracking it.
+    private func begin(_ newSession: GameSession) {
+        GameCenterProgress.shared.track(newSession)
+        session = newSession
     }
 
     private var localPlayerName: String {

@@ -8,6 +8,14 @@ import Observation
 public final class GameSession: Identifiable {
     public enum Mode: Sendable { case sameDevice, nearby, gameCenter }
 
+    /// Things worth reacting to outside the session, such as Game Center achievements.
+    public enum Event: Equatable, Sendable {
+        /// This device's player placed a mark at the coordinate.
+        case localMove(Coord)
+        /// The round ended (win, resignation or draw). Sent once per round.
+        case finished(GameOutcome)
+    }
+
     public enum Phase: Equatable, Sendable {
         /// Networked: waiting for the opponent's hello.
         case handshaking
@@ -34,6 +42,10 @@ public final class GameSession: Identifiable {
     public private(set) var notice: String?
     public private(set) var rematchRequestedByMe = false
     public private(set) var rematchRequestedByOpponent = false
+
+    @ObservationIgnored public var onEvent: ((Event) -> Void)?
+    /// Whether `.finished` was already sent for the current round.
+    @ObservationIgnored private var finishReported = false
 
     private let transport: GameTransport?
     private let localName: String
@@ -79,7 +91,8 @@ public final class GameSession: Identifiable {
         }
         notice = nil
         transport?.send(.move(seq: seq, coord: c))
-        recordScoreIfFinished()
+        onEvent?(.localMove(c))
+        roundMayHaveEnded()
     }
 
     // MARK: Actions
@@ -95,20 +108,23 @@ public final class GameSession: Identifiable {
     public func undo() {
         guard canUndo else { return }
         let previousWinner = game.outcome?.winner
-        if game.undo(), let previousWinner { adjustScore(for: previousWinner, by: -1) }
+        guard game.undo() else { return }
+        if let previousWinner { adjustScore(for: previousWinner, by: -1) }
+        finishReported = game.isOver
     }
 
     public func resign() {
         guard phase == .playing, !game.isOver else { return }
         game.resign(localSide ?? game.current)
         transport?.send(.resign)
-        recordScoreIfFinished()
+        roundMayHaveEnded()
     }
 
     public func offerDraw() {
         guard phase == .playing, !game.isOver else { return }
         if !isNetworked {
             game.agreeDraw()
+            roundMayHaveEnded()
             return
         }
         guard !drawOfferedByMe else { return }
@@ -121,7 +137,10 @@ public final class GameSession: Identifiable {
         guard drawOfferedByOpponent else { return }
         drawOfferedByOpponent = false
         transport?.send(accept ? .acceptDraw : .declineDraw)
-        if accept { game.agreeDraw() }
+        if accept {
+            game.agreeDraw()
+            roundMayHaveEnded()
+        }
     }
 
     /// Same device: starts the next round immediately. Networked: asks the opponent first.
@@ -167,12 +186,12 @@ public final class GameSession: Identifiable {
             }
             drawOfferedByMe = false
             notice = nil
-            recordScoreIfFinished()
+            roundMayHaveEnded()
 
         case .resign:
             guard let localSide, !game.isOver else { return }
             game.resign(localSide.other)
-            recordScoreIfFinished()
+            roundMayHaveEnded()
 
         case .offerDraw:
             guard !game.isOver else { return }
@@ -183,6 +202,7 @@ public final class GameSession: Identifiable {
             drawOfferedByMe = false
             notice = nil
             game.agreeDraw()
+            roundMayHaveEnded()
 
         case .declineDraw:
             guard drawOfferedByMe else { return }
@@ -202,6 +222,7 @@ public final class GameSession: Identifiable {
 
     private func startNextRound() {
         game = Game()
+        finishReported = false
         round += 1
         // Alternate who moves first. Both peers flip their own side, so they stay consistent.
         localSide = localSide?.other
@@ -212,8 +233,12 @@ public final class GameSession: Identifiable {
         notice = nil
     }
 
-    private func recordScoreIfFinished() {
-        if let winner = game.outcome?.winner { adjustScore(for: winner, by: 1) }
+    /// Updates the score and sends `.finished` the first time a round's outcome is known.
+    private func roundMayHaveEnded() {
+        guard let outcome = game.outcome, !finishReported else { return }
+        finishReported = true
+        if let winner = outcome.winner { adjustScore(for: winner, by: 1) }
+        onEvent?(.finished(outcome))
     }
 
     private func adjustScore(for winner: Player, by delta: Int) {

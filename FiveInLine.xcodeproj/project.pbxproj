@@ -14,6 +14,7 @@
 		91599B9ADA67B0CA9E980910 /* GameCenterResources.gamekit in Resources */ = {isa = PBXBuildFile; fileRef = 76CDC2F6BDC5BF491EA5EF11 /* GameCenterResources.gamekit */; };
 		92C986B87A300B22682CEA8A /* GameView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 64F3677E2C09BB45071F5739 /* GameView.swift */; };
 		9D60B2C5720DAB72645E0665 /* FiveCore in Frameworks */ = {isa = PBXBuildFile; productRef = 41ADBEB268A51001C1585300 /* FiveCore */; };
+		A331351928073C3D5C84E11A /* GameCenterProgress.swift in Sources */ = {isa = PBXBuildFile; fileRef = 717C68D30D2B765880C9101B /* GameCenterProgress.swift */; };
 		B99FEC03E556D484FCD08155 /* Presenter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 913ECFCF1C0C5F531D04B35C /* Presenter.swift */; };
 		C18BA3D48FC1E2847196F210 /* NearbyTransport.swift in Sources */ = {isa = PBXBuildFile; fileRef = F2863598D44F629D6412B4B3 /* NearbyTransport.swift */; };
 		E0F92404C21AD8E1F285FDCC /* BoardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0C05D793258C495C322B62BD /* BoardView.swift */; };
@@ -27,6 +28,7 @@
 		1FC7C07922F97C28DE1DE2F5 /* FiveInLine.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = FiveInLine.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		451BD52A888EE848A62EDF6D /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		64F3677E2C09BB45071F5739 /* GameView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameView.swift; sourceTree = "<group>"; };
+		717C68D30D2B765880C9101B /* GameCenterProgress.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameCenterProgress.swift; sourceTree = "<group>"; };
 		74D52DD99219F443B17E2774 /* MenuView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuView.swift; sourceTree = "<group>"; };
 		76CDC2F6BDC5BF491EA5EF11 /* GameCenterResources.gamekit */ = {isa = PBXFileReference; path = GameCenterResources.gamekit; sourceTree = "<group>"; };
 		777C2F521926F4DAAB4AD11B /* GameCenterLobbyView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameCenterLobbyView.swift; sourceTree = "<group>"; };
@@ -89,6 +91,7 @@
 		AD8787535FDD12D7829A48FB /* Transport */ = {
 			isa = PBXGroup;
 			children = (
+				717C68D30D2B765880C9101B /* GameCenterProgress.swift */,
 				8BC63A389472EBFE49CEF89C /* GameCenterTransport.swift */,
 				F2863598D44F629D6412B4B3 /* NearbyTransport.swift */,
 			);
@@ -208,6 +211,7 @@
 				F8326C8E6281D430036A81D0 /* DemoMode.swift in Sources */,
 				16E1B3D1952860584D158950 /* FiveInLineApp.swift in Sources */,
 				74BE9891955A4CFAEF700308 /* GameCenterLobbyView.swift in Sources */,
+				A331351928073C3D5C84E11A /* GameCenterProgress.swift in Sources */,
 				F0606BA737C625CC70D9AEE3 /* GameCenterTransport.swift in Sources */,
 				92C986B87A300B22682CEA8A /* GameView.swift in Sources */,
 				7FA9507D9593C40042EF8D98 /* MenuView.swift in Sources */,

@@ -10,6 +10,7 @@ set up the positions.
 cd Marketing
 swift run MakeAssets icon ../App/Assets.xcassets/AppIcon.appiconset/icon-1024.png
 swift run MakeAssets art Output/creative
+swift run MakeAssets achievements Output/achievements
 ./capture.sh                # screenshots + app previews into Output/ (needs the iOS Simulator runtime)
 ```
 
@@ -33,6 +34,7 @@ The app icon is built into the app (`App/Assets.xcassets/AppIcon.appiconset`); A
 takes it from the uploaded build.
 
 Store text (promotional text, keywords, description): [AppStoreText.md](AppStoreText.md).
+Game Center leaderboards and achievements to set up: [GameCenter.md](GameCenter.md).
 
 Notes:
 - Creative assets (header and search results) appear on iOS/iPadOS 27 and later. Without them, the

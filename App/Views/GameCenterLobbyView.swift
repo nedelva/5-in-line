@@ -47,6 +47,17 @@ struct GameCenterLobbyView: View {
             }
             .disabled(!gameCenter.isSignedIn)
 
+            Section {
+                Button {
+                    gameCenter.showDashboard()
+                } label: {
+                    Label("Leaderboards & Achievements", systemImage: "trophy")
+                }
+            } footer: {
+                Text("Achievements count in nearby and online games. Leaderboards rank online wins.")
+            }
+            .disabled(!gameCenter.isSignedIn)
+
             if let error = gameCenter.errorMessage {
                 Section {
                     Label(error, systemImage: "exclamationmark.triangle").foregroundStyle(.red)

@@ -37,6 +37,7 @@ final class GameCenter: NSObject {
                 let player = GKLocalPlayer.local
                 if player.isAuthenticated {
                     self.auth = .signedIn(name: player.displayName)
+                    Task { await GameCenterProgress.shared.syncOnlineWins() }
                     if !self.listenerRegistered {
                         player.register(self)
                         self.listenerRegistered = true
@@ -76,6 +77,12 @@ final class GameCenter: NSObject {
     func cancelSearch() {
         GKMatchmaker.shared().cancel()
         isSearching = false
+    }
+
+    /// Game Center's dashboard with this game's leaderboards and achievements.
+    func showDashboard() {
+        guard isSignedIn else { return }
+        GKAccessPoint.shared.trigger(state: .dashboard) {}
     }
 
     /// Game Center's own screen: invite friends or automatch.

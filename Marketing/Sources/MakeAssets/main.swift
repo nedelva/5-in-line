@@ -1,6 +1,7 @@
 import SwiftUI
 
 /// make-assets icon <out.png>
+/// make-assets achievements <outDir>            1024×1024 Game Center achievement images
 /// make-assets art <outDir>                     header, search results and universal creative assets
 /// make-assets screenshots <rawDir> <outDir>    captioned screenshots from raw Simulator captures
 /// make-assets preview <in.mov> <out.mp4> <width> <height> <startSeconds> <durationSeconds>
@@ -13,6 +14,9 @@ func run() async throws {
     case "icon":
         guard let out = rest.first else { throw Failure("usage: make-assets icon <out.png>") }
         try Output.png(IconView(), size: CGSize(width: 1024, height: 1024), to: out)
+    case "achievements":
+        guard let dir = rest.first else { throw Failure("usage: make-assets achievements <outDir>") }
+        try AchievementArt.renderAll(to: dir)
     case "art":
         guard let dir = rest.first else { throw Failure("usage: make-assets art <outDir>") }
         try CreativeArt.renderAll(to: dir)
