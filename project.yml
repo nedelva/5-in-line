@@ -33,6 +33,9 @@ targets:
       properties:
         CFBundleDisplayName: Five in Line
         LSApplicationCategoryType: public.app-category.board-games
+        # Only Apple's OS-provided encryption (MultipeerConnectivity) is used, which is exempt,
+        # so App Store Connect doesn't need to ask about export compliance for each build.
+        ITSAppUsesNonExemptEncryption: false
         NSLocalNetworkUsageDescription: Five in Line uses the local network to find and play against nearby players.
         NSBluetoothAlwaysUsageDescription: Five in Line uses Bluetooth to play against nearby players.
         NSBonjourServices:
