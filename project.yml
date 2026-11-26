@@ -24,6 +24,8 @@ targets:
     sources:
       - path: App
         excludes: ["Entitlements/**", "Info.plist"]
+      - path: GameCenterResources.gamekit
+        buildPhase: resources
     dependencies:
       - package: FiveCore
     info:
@@ -50,12 +52,14 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.nedelva.FiveInLine
         PRODUCT_NAME: Five in Line
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         TARGETED_DEVICE_FAMILY: "1,2"
         CODE_SIGN_STYLE: Automatic
+        DEVELOPMENT_TEAM: 6GNP77V2MA
         # Game Center is a restricted entitlement: builds that include it need a provisioning
         # profile from a paid Apple Developer team. Set to YES once Game Center is set up
         # (see README). With NO, same-device and nearby play work with any signing.
-        ENABLE_GAME_CENTER: "NO"
+        ENABLE_GAME_CENTER: "YES"
         "CODE_SIGN_ENTITLEMENTS[sdk=iphoneos*]": App/Entitlements/iOS-GameCenter-$(ENABLE_GAME_CENTER).entitlements
         "CODE_SIGN_ENTITLEMENTS[sdk=iphonesimulator*]": App/Entitlements/iOS-GameCenter-$(ENABLE_GAME_CENTER).entitlements
         "CODE_SIGN_ENTITLEMENTS[sdk=macosx*]": App/Entitlements/macOS-GameCenter-$(ENABLE_GAME_CENTER).entitlements

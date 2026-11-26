@@ -20,6 +20,17 @@ struct GameView: View {
             Divider()
             controls
         }
+        #if DEBUG
+        .task {
+            // Demo scenes (screenshots / previews): start with the whole board in view.
+            guard DemoMode.isActive else { return }
+            try? await Task.sleep(for: .milliseconds(300))
+            fitRequest += 1
+        }
+        .onChange(of: session.game.moves.count) {
+            if DemoMode.autoFit { fitRequest += 1 }
+        }
+        #endif
         .alert("\(session.opponentName) offers a draw", isPresented: Binding(
             get: { session.drawOfferedByOpponent },
             set: { _ in }
@@ -124,32 +135,48 @@ struct GameView: View {
         .padding(12)
     }
 
+    /// Uses full labels when they fit, otherwise drops titles (iPhone in portrait), so labels never wrap.
     private var controls: some View {
-        HStack(spacing: 16) {
+        ViewThatFits(in: .horizontal) {
+            controlRow(compactNav: false, compactActions: false)
+            controlRow(compactNav: true, compactActions: false)
+            controlRow(compactNav: true, compactActions: true)
+        }
+        .buttonStyle(.bordered)
+        .controlSize(.regular)
+        .lineLimit(1)
+        .padding(.horizontal, 16)
+        .padding(.vertical, 10)
+    }
+
+    private func controlRow(compactNav: Bool, compactActions: Bool) -> some View {
+        HStack(spacing: 12) {
             Button { if gameInProgress { confirmLeave = true } else { onLeave() } } label: {
-                Label("Leave", systemImage: "xmark")
+                ControlLabel(title: "Leave", icon: "xmark", iconOnly: compactNav)
             }
             Button { fitRequest += 1 } label: {
-                Label("Fit", systemImage: "arrow.up.left.and.arrow.down.right")
+                ControlLabel(title: "Fit", icon: "arrow.up.left.and.arrow.down.right", iconOnly: compactNav)
             }
             .keyboardShortcut("0", modifiers: .command)
-            Spacer()
+            Spacer(minLength: 0)
             if session.game.isOver, session.phase == .playing {
                 rematchButton
             } else if session.phase == .playing {
                 if session.canUndo {
-                    Button { session.undo() } label: { Label("Undo", systemImage: "arrow.uturn.backward") }
+                    Button { session.undo() } label: {
+                        ControlLabel(title: "Undo", icon: "arrow.uturn.backward", iconOnly: compactActions)
+                    }
                 }
-                Button { session.offerDraw() } label: { Label("Draw", systemImage: "equal.circle") }
-                    .disabled(session.drawOfferedByMe || session.game.moves.isEmpty)
-                Button(role: .destructive) { confirmResign = true } label: { Label("Resign", systemImage: "flag") }
+                Button { session.offerDraw() } label: {
+                    ControlLabel(title: "Draw", icon: "equal.circle", iconOnly: compactActions)
+                }
+                .disabled(session.drawOfferedByMe || session.game.moves.isEmpty)
+                Button(role: .destructive) { confirmResign = true } label: {
+                    ControlLabel(title: "Resign", icon: "flag", iconOnly: compactActions)
+                }
             }
         }
-        .labelStyle(.titleAndIcon)
-        .buttonStyle(.bordered)
-        .controlSize(.regular)
-        .padding(.horizontal, 16)
-        .padding(.vertical, 10)
+        .fixedSize(horizontal: false, vertical: true)
     }
 
     /// Leaving now would abandon a live game, so ask first.
@@ -171,6 +198,21 @@ struct GameView: View {
         } else {
             Button { session.requestRematch() } label: { Label("Play again", systemImage: "arrow.clockwise") }
                 .buttonStyle(.borderedProminent)
+        }
+    }
+}
+
+/// A button label that can drop its title when space is short (the title stays as the accessibility label).
+private struct ControlLabel: View {
+    let title: String
+    let icon: String
+    let iconOnly: Bool
+
+    var body: some View {
+        if iconOnly {
+            Label(title, systemImage: icon).labelStyle(.iconOnly)
+        } else {
+            Label(title, systemImage: icon).labelStyle(.titleAndIcon)
         }
     }
 }

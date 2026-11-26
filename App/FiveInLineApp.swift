@@ -21,7 +21,23 @@ struct FiveInLineApp: App {
 
 struct ContentView: View {
     @Environment(GameCenter.self) private var gameCenter
-    @State private var session: GameSession?
+    @State private var session: GameSession? = Self.initialSession()
+
+    private static func initialSession() -> GameSession? {
+        #if DEBUG
+        return DemoMode.makeSession()
+        #else
+        return nil
+        #endif
+    }
+
+    private var isDemo: Bool {
+        #if DEBUG
+        DemoMode.isActive
+        #else
+        false
+        #endif
+    }
 
     var body: some View {
         Group {
@@ -35,7 +51,7 @@ struct ContentView: View {
                 MenuView { self.session = $0 }
             }
         }
-        .task { gameCenter.authenticate() }
+        .task { if !isDemo { gameCenter.authenticate() } }
         .onChange(of: gameCenter.matched != nil) { _, hasMatch in
             guard hasMatch, let transport = gameCenter.matched else { return }
             gameCenter.matched = nil

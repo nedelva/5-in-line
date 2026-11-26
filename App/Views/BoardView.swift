@@ -167,9 +167,11 @@ struct BoardView: View {
 
     // MARK: Camera
 
+    /// Frames the marks plus a 2-cell ring (not the whole playable margin), so marks stay large on
+    /// narrow screens; the rest of the grid is a pan away.
     private func fitBoard() {
         guard viewSize.width > 0, viewSize.height > 0 else { return }
-        let b = gridBounds
+        let b = (game.board.bounds ?? Board.Bounds(minX: 0, maxX: 0, minY: 0, maxY: 0)).expanded(by: 2)
         let fitCell = min(viewSize.width / CGFloat(b.width + 1), viewSize.height / CGFloat(b.height + 1))
         let newZoom = min(max(fitCell / Self.baseCell, Self.zoomRange.lowerBound), Self.zoomRange.upperBound)
         let midX = CGFloat(b.minX + b.maxX) / 2
