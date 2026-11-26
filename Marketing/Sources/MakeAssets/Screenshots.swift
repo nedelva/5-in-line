@@ -2,7 +2,8 @@ import SwiftUI
 
 /// Turns raw Simulator captures into captioned App Store screenshots.
 ///
-/// Raw files live in `<rawDir>/<device>/<NN>-<scene>.png` where device is `iphone` or `ipad`.
+/// Raw files live in `<rawDir>/<device>/<NN>-<scene>.png` where device is `iphone-6.9`,
+/// `iphone-6.3` or `ipad-13` (App Store Connect screenshot slots).
 /// Output keeps the capture's exact pixel size (iPhone 17 Pro Max 1320×2868, iPad Pro 13" 2064×2752).
 enum Screenshots {
     struct Caption {
@@ -22,7 +23,7 @@ enum Screenshots {
     @MainActor
     static func renderAll(raw: URL, to out: URL) throws {
         let fm = FileManager.default
-        for device in ["iphone", "ipad"] {
+        for device in ["iphone-6.9", "iphone-6.3", "ipad-13"] {
             let dir = raw.appending(path: device)
             guard let files = try? fm.contentsOfDirectory(atPath: dir.path).filter({ $0.hasSuffix(".png") }).sorted(),
                   !files.isEmpty else { continue }
@@ -34,7 +35,7 @@ enum Screenshots {
                 guard let caption = captions[scene] else { print("skip \(file): no caption"); continue }
                 let image = try Output.load(dir.appending(path: file))
                 let size = CGSize(width: image.width, height: image.height)
-                let view = FramedShot(image: image, caption: caption, isPad: device == "ipad", size: size)
+                let view = FramedShot(image: image, caption: caption, isPad: device.hasPrefix("ipad"), size: size)
                 try Output.png(view, size: size, to: outDir.appending(path: "\(stem).png"))
             }
         }

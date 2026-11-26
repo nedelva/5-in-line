@@ -12,7 +12,7 @@ OUT=${1:-$ROOT/Marketing/Output}
 RAW=$OUT/raw
 BUNDLE=com.nedelva.FiveInLine
 DERIVED=$OUT/.build-sim
-mkdir -p $RAW/iphone $RAW/ipad $OUT/previews
+mkdir -p $RAW/iphone-6.9 $RAW/iphone-6.3 $RAW/ipad-13 $OUT/previews
 
 # Scenes in App Store order (the number prefix sets the order).
 SCENES=(01-win 02-versus 03-midgame 04-overline 05-menu)
@@ -26,9 +26,11 @@ hits.sort(key=lambda h: h[0])
 print(hits[-1][1]['udid'] if hits else '')" "$1"
 }
 
+# App Store Connect screenshot slots: 6.9" (1320×2868), 6.3" (1206×2622), iPad 13" (2064×2752).
 IPHONE=$(device_id 'iPhone 1[7-9] Pro Max')
+IPHONE_63=$(device_id 'iPhone 1[7-9] Pro')
 IPAD=$(device_id 'iPad Pro 13-inch.*')
-[[ -n $IPHONE && -n $IPAD ]] || { echo "No iPhone Pro Max / iPad Pro 13-inch simulator found"; exit 1; }
+[[ -n $IPHONE && -n $IPHONE_63 && -n $IPAD ]] || { echo "Need iPhone Pro Max, iPhone Pro and iPad Pro 13-inch simulators"; exit 1; }
 
 echo "Building for Simulator…"
 (cd $ROOT && xcodebuild -project FiveInLine.xcodeproj -scheme FiveInLine -configuration Debug \
@@ -65,19 +67,21 @@ record() { # device, file: records the autoplay game (≈ 2 s lead-in + 21 moves
   echo "  $2"
 }
 
-for pair in "$IPHONE iphone" "$IPAD ipad"; do
-  id=${pair% *}; name=${pair#* }
+# device id, folder, record a preview? (one iPhone preview covers every iPhone size)
+for entry in "$IPHONE iphone-6.9 yes" "$IPHONE_63 iphone-6.3 no" "$IPAD ipad-13 yes"; do
+  parts=(${=entry}); id=$parts[1]; name=$parts[2]
   echo "Capturing $name…"
   prepare $id
   shoot $id $name
-  record $id $RAW/$name-autoplay.mov
+  [[ $parts[3] == yes ]] && record $id $RAW/$name-autoplay.mov
   xcrun simctl status_bar $id clear
+  xcrun simctl shutdown $id
 done
 
 echo "Framing…"
 cd $ROOT/Marketing
 swift run -q MakeAssets screenshots $RAW $OUT/screenshots
 # 24 s previews starting just after the app appears (App Store allows 15–30 s).
-swift run -q MakeAssets preview $RAW/iphone-autoplay.mov $OUT/previews/iphone-preview-886x1920.mp4 886 1920 2.5 24
-swift run -q MakeAssets preview $RAW/ipad-autoplay.mov $OUT/previews/ipad-preview-1200x1600.mp4 1200 1600 2.5 24
+swift run -q MakeAssets preview $RAW/iphone-6.9-autoplay.mov $OUT/previews/iphone-preview-886x1920.mp4 886 1920 2.5 24
+swift run -q MakeAssets preview $RAW/ipad-13-autoplay.mov $OUT/previews/ipad-preview-1200x1600.mp4 1200 1600 2.5 24
 echo "Done: $OUT"
