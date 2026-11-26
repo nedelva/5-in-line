@@ -82,4 +82,4 @@ Game Center needs a paid Apple Developer Program membership:
 
 ## License
 
-LGPL 2.1, see [LICENSE](LICENSE).
+MIT, see [LICENSE](LICENSE).
