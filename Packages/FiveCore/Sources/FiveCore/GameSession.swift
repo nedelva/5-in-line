@@ -50,6 +50,9 @@ public final class GameSession: Identifiable {
     private let transport: GameTransport?
     private let localName: String
     private let localNonce = UInt64.random(in: 0...UInt64.max)
+    /// The nonce from the opponent's hello, once received.
+    private var opponentNonce: UInt64?
+    @ObservationIgnored private var handshakeTimer: Task<Void, Never>?
 
     public init(sameDevice: ()) {
         mode = .sameDevice
@@ -59,7 +62,9 @@ public final class GameSession: Identifiable {
         phase = .playing
     }
 
-    public init(mode: Mode, transport: GameTransport, localName: String) {
+    /// - Parameter handshakeTimeout: how long to wait for the opponent's hello before giving up.
+    public init(mode: Mode, transport: GameTransport, localName: String,
+                handshakeTimeout: Duration = .seconds(30)) {
         self.mode = mode
         self.transport = transport
         self.localName = localName
@@ -68,6 +73,11 @@ public final class GameSession: Identifiable {
         transport.onDisconnect = { [weak self] reason in self?.linkLost(reason) }
         transport.onMessage = { [weak self] message in self?.receive(message) }
         transport.send(.hello(version: WireMessage.protocolVersion, nonce: localNonce, name: localName))
+        handshakeTimer = Task { [weak self] in
+            try? await Task.sleep(for: handshakeTimeout)
+            guard !Task.isCancelled, let self, self.phase == .handshaking else { return }
+            self.fail("Couldn't reach \(self.opponentName). Please try again.")
+        }
     }
 
     public var isNetworked: Bool { transport != nil }
@@ -154,6 +164,7 @@ public final class GameSession: Identifiable {
     }
 
     public func close() {
+        handshakeTimer?.cancel()
         transport?.onMessage = nil
         transport?.onDisconnect = nil
         transport?.close()
@@ -165,14 +176,18 @@ public final class GameSession: Identifiable {
         guard phaseAllowsMessages else { return }
         switch message {
         case let .hello(version, nonce, name):
+            // A repeat of the hello we already accepted (e.g. resent by a flaky link) is harmless.
+            if phase != .handshaking, nonce == opponentNonce { return }
             guard phase == .handshaking else { return fail("Unexpected handshake from opponent.") }
             guard version == WireMessage.protocolVersion else {
                 return fail("Your opponent is running a different version of the game.")
             }
             guard nonce != localNonce else { return fail("Could not decide who starts. Please reconnect.") }
             if !name.isEmpty { opponentName = name }
+            opponentNonce = nonce
             localSide = localNonce > nonce ? .x : .o
             phase = .playing
+            handshakeTimer?.cancel()
 
         case let .move(seq, coord):
             guard phase == .playing, let localSide else { return fail("Move received before the game started.") }
@@ -254,10 +269,12 @@ public final class GameSession: Identifiable {
 
     private func linkLost(_ reason: String) {
         guard phaseAllowsMessages else { return }
+        handshakeTimer?.cancel()
         phase = .ended(reason)
     }
 
     private func fail(_ reason: String) {
+        handshakeTimer?.cancel()
         phase = .ended(reason)
         transport?.close()
     }

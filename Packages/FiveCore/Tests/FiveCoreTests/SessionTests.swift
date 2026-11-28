@@ -148,6 +148,24 @@ private func xAndO(_ s: (ana: GameSession, bea: GameSession, anaLink: Loopback, 
         guard case .ended = session.phase else { Issue.record("expected the session to end"); return }
     }
 
+    @Test func repeatedHelloIsIgnored() throws {
+        let s = connectedPair()
+        let hello = try #require(s.beaLink.sent.first)
+        s.anaLink.inject(hello)
+        #expect(s.ana.phase == .playing)
+        s.anaLink.inject(.hello(version: WireMessage.protocolVersion, nonce: 42, name: "Mallory"))
+        #expect(s.ana.phase != .playing)
+    }
+
+    @Test func silentOpponentTimesOut() async throws {
+        let link = Loopback(opponentName: "Bea") // no peer: the hello goes nowhere
+        let session = GameSession(mode: .gameCenter, transport: link, localName: "Ana",
+                                  handshakeTimeout: .milliseconds(50))
+        #expect(session.phase == .handshaking)
+        try await Task.sleep(for: .milliseconds(300))
+        guard case .ended = session.phase else { Issue.record("still \(session.phase)"); return }
+    }
+
     @Test func disconnectEndsTheGame() {
         let s = connectedPair()
         s.anaLink.close()
