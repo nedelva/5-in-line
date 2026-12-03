@@ -27,6 +27,10 @@ final class GameCenter: NSObject {
 
     var isSignedIn: Bool { if case .signedIn = auth { true } else { false } }
 
+    /// Shown under online connection errors. Real-time matches connect the devices directly,
+    /// which many public networks block.
+    static let networkHint = "Some public Wi-Fi networks block online play. Try mobile data."
+
     func authenticate() {
         guard auth == .unknown else { return }
         auth = .signingIn

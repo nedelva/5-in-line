@@ -76,6 +76,12 @@ struct GameView: View {
             if let notice = session.notice {
                 Text(notice).font(.footnote).foregroundStyle(.secondary)
             }
+            if session.mode == .gameCenter, case .ended = session.phase {
+                Text(GameCenter.networkHint)
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
+            }
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 10)

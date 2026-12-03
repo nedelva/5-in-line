@@ -61,6 +61,8 @@ struct GameCenterLobbyView: View {
             if let error = gameCenter.errorMessage {
                 Section {
                     Label(error, systemImage: "exclamationmark.triangle").foregroundStyle(.red)
+                } footer: {
+                    Text(GameCenter.networkHint)
                 }
             }
         }
